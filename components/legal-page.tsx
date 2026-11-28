@@ -1,20 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, LoaderCircle, ScrollText, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ScrollText, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
-import { useLegalContent } from '@/hooks/use-legal-content';
-import type { LegalCity, LegalPageKind } from '@/lib/data/legal-content';
+import { getLegalContent, type LegalCity, type LegalPageKind } from '@/lib/data/legal-content';
 
 type Lang = 'ru' | 'kz' | 'en';
 type LegalCopy = Record<LegalPageKind, string> & {
   eyebrow: string;
   message: string;
   back: string;
-  loading: string;
-  error: string;
 };
 
 const copy = {
@@ -24,8 +21,6 @@ const copy = {
     eyebrow: 'Юридическая информация',
     message: 'Информация скоро появится на этой странице.',
     back: 'Вернуться к отелю',
-    loading: 'Загрузка документа',
-    error: 'Не удалось загрузить документ. Попробуйте обновить страницу.',
   },
   kz: {
     privacy: 'Құпиялылық саясаты',
@@ -33,8 +28,6 @@ const copy = {
     eyebrow: 'Құқықтық ақпарат',
     message: 'Бұл бетте ақпарат жақын арада жарияланады.',
     back: 'Қонақүйге оралу',
-    loading: 'Құжатты жүктеу',
-    error: 'Құжатты жүктеу мүмкін болмады. Бетті жаңартып көріңіз.',
   },
   en: {
     privacy: 'Privacy Policy',
@@ -42,8 +35,6 @@ const copy = {
     eyebrow: 'Legal information',
     message: 'Information will be available on this page soon.',
     back: 'Back to hotel',
-    loading: 'Loading document',
-    error: 'The document could not be loaded. Please refresh the page.',
   },
 } satisfies Record<Lang, LegalCopy>;
 
@@ -57,7 +48,7 @@ function resolveLang(language: string): Lang {
 export function LegalPage({ city, kind }: { city: LegalCity; kind: LegalPageKind }) {
   const { t, i18n } = useTranslation();
   const text = copy[resolveLang(i18n.language)];
-  const { content, isLoading, hasError } = useLegalContent(city, kind);
+  const content = getLegalContent(city, kind);
   const DocumentIcon = kind === 'privacy' ? ShieldCheck : ScrollText;
 
   return (
@@ -80,20 +71,14 @@ export function LegalPage({ city, kind }: { city: LegalCity; kind: LegalPageKind
 
           <article className="mt-10 overflow-hidden rounded-[28px] border border-white/10 bg-background text-foreground shadow-[0_30px_90px_rgba(0,0,0,0.28)] sm:mt-12">
             <div className="min-h-72 px-5 py-8 sm:px-10 sm:py-12 lg:px-14">
-              {isLoading ? (
-                <div className="flex min-h-56 items-center justify-center" role="status" aria-label={text.loading} aria-live="polite">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent/12 text-accent shadow-[0_0_0_10px_rgba(201,168,108,0.06)]">
-                    <LoaderCircle className="h-8 w-8 animate-spin" aria-hidden="true" />
-                  </span>
-                </div>
-              ) : content ? (
+              {content ? (
                 <div className="whitespace-pre-wrap text-left text-[15px] leading-8 text-foreground/78 sm:text-base sm:leading-9">
                   {content}
                 </div>
               ) : (
                 <div className="flex min-h-56 items-center justify-center text-center">
                   <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-                    {hasError ? text.error : text.message}
+                    {text.message}
                   </p>
                 </div>
               )}

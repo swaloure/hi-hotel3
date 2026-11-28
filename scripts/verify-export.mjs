@@ -68,8 +68,11 @@ assert.ok(!pages.get('almaty').includes('https://www.instagram.com/maza_astana.k
 assert.ok(pages.get('astana').includes('https://www.instagram.com/maza_astana.kz/'), 'Astana page must contain its Instagram link')
 assert.ok(!pages.get('astana').includes('https://www.instagram.com/maza_almaty.kz/'), 'Astana page must not contain the Almaty Instagram link')
 
-for (const route of ['almaty/privacy', 'almaty/offer', 'astana/privacy', 'astana/offer']) {
-  assert.ok(pages.get(route).includes('animate-spin'), `${route} loading animation must be rendered`)
-}
+assert.ok(pages.get('almaty/privacy').includes('Hi Hotel'), 'almaty/privacy must render Almaty privacy text')
+assert.ok(pages.get('almaty/offer').includes('MAZA Almaty'), 'almaty/offer must render Almaty offer text')
+assert.ok(pages.get('astana/privacy').includes('СӘТ'), 'astana/privacy must render Astana privacy text')
+assert.ok(pages.get('astana/offer').includes('MAZA Astana'), 'astana/offer must render Astana offer text')
+assert.ok(pages.get('almaty').includes(`${basePath}/rooms/almaty/room-1-1.jpg`), 'almaty must render local room photos')
+assert.ok(pages.get('astana').includes(`${basePath}/rooms/astana/room-1-1.jpg`), 'astana must render local room photos')
 
 console.log(`Verified ${routes.length} exported routes${basePath ? ` under ${basePath}` : ''}.`)
